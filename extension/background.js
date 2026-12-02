@@ -98,7 +98,7 @@ async function handleMessage(msg, sender) {
   if (['start','cancel'].includes(msg.action)) {
     const rawUrl = sender.tab ? (sender.url || sender.tab.url) : (await chrome.tabs.query({active:true,currentWindow:true}))[0]?.url;
     const current = youtubeVideoURL(rawUrl);
-    if (!current) return {error:'เปิดหน้าวิดีโอ YouTube ก่อนใช้งาน'};
+    if (!current) return {error:'เปิดหน้าวิดีโอ YouTube หรือ Facebook ก่อนใช้งาน'};
     if (msg.action === 'start') {
       if (youtubeVideoURL(msg.url) !== current) return {error:'หน้าวิดีโอเปลี่ยนแล้ว กรุณาลองอีกครั้ง'};
       msg = {...msg,url:current};

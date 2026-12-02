@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube Personal Downloader",
-  "version": "1.6.8",
+  "version": "1.7.0",
   "description": "ดาวน์โหลดวิดีโอหรือเสียงที่คุณมีสิทธิ์บันทึก ผ่านโปรแกรมบนเครื่อง",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -21,7 +21,12 @@
     "https://www.youtube.com/*",
     "https://youtube.com/*",
     "https://m.youtube.com/*",
-    "https://music.youtube.com/*"
+    "https://music.youtube.com/*",
+    "https://www.facebook.com/*",
+    "https://facebook.com/*",
+    "https://m.facebook.com/*",
+    "https://web.facebook.com/*",
+    "https://fb.watch/*"
   ],
   "content_scripts": [
     {
@@ -29,7 +34,12 @@
         "https://www.youtube.com/*",
         "https://youtube.com/*",
         "https://m.youtube.com/*",
-        "https://music.youtube.com/*"
+        "https://music.youtube.com/*",
+        "https://www.facebook.com/*",
+        "https://facebook.com/*",
+        "https://m.facebook.com/*",
+        "https://web.facebook.com/*",
+        "https://fb.watch/*"
       ],
       "js": [
         "video-url.js",
@@ -38,5 +48,5 @@
       "run_at": "document_idle"
     }
   ],
-  "version_name": "1.6.8 (2026-11-27)"
+  "version_name": "1.7.0 (2026-12-03)"
 }

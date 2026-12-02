@@ -17,7 +17,7 @@ $('url').readOnly = true;
 $('start').disabled = true;
 function render(s = {}) {
   lastJob = s;
-  $('status').textContent = allowed ? (s.message || 'พร้อมใช้งาน') : 'เปิดหน้าวิดีโอ YouTube เพื่อดาวน์โหลด';
+  $('status').textContent = allowed ? (s.message || 'พร้อมใช้งาน') : 'เปิดหน้าวิดีโอ YouTube หรือ Facebook เพื่อดาวน์โหลด';
   $('start').disabled = !allowed || !!s.busy;
   $('cancel').disabled = !allowed || !s.busy;
   if (s.busy && s.percent == null) $('progress').removeAttribute('value');

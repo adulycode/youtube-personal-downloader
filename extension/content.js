@@ -66,9 +66,11 @@
     ui.innerHTML = `<style>
       :host{display:inline-flex;flex:0 0 auto;align-items:center;margin:0 4px;vertical-align:middle;font:14px system-ui;color:#f1f5f9}
       :host([data-shorts]){flex-direction:column;margin:0 0 8px;width:48px;min-height:64px;pointer-events:auto}
-      :host([data-shorts]) #toggle{width:48px;height:48px}
+      :host([data-shorts]) #toggle,:host([data-float]) #toggle{width:48px;height:48px}
+      :host([data-float]){position:fixed;right:20px;bottom:84px;z-index:2147483646;flex-direction:column;margin:0;width:48px;min-height:64px;pointer-events:auto}
+      :host([data-float]) #toggle{background:#18191acc;box-shadow:0 4px 16px #0006}
       #caption{display:none;font-size:11px;line-height:16px;margin-top:4px;color:#f1f5f9}
-      :host([data-shorts]) #caption{display:block}
+      :host([data-shorts]) #caption,:host([data-float]) #caption{display:block;text-shadow:0 1px 3px #000c}
       *{box-sizing:border-box}[hidden]{display:none!important}
       button,select{font:inherit;color:inherit}button{cursor:pointer}
       #toggle{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#ffffff1a;color:#75a7ff}
@@ -194,6 +196,16 @@
     const url = youtubeVideoURL(location.href);
     if (url !== lastURL) {close();lastURL=url;}
     if (!url) {host?.remove();return;}
+    const isFacebook = /(^|\.)facebook\.com$|^fb\.watch$/.test(location.hostname);
+    if (isFacebook) {
+      if (!document.body) return;
+      if (!host) create();
+      host.toggleAttribute('data-shorts',false);
+      host.toggleAttribute('data-float',true);
+      host.dataset.videoUrl=url;
+      if (host.parentElement !== document.body) document.body.append(host);
+      return;
+    }
     const shorts = location.pathname.startsWith('/shorts/');
     const anchor = shorts ? shortsAnchor() : null;
     const target = shorts ? anchor?.target
@@ -203,6 +215,7 @@
         || document.querySelector('ytd-watch-metadata #title');
     if (!target) {host?.remove();return;}
     if (!host) create();
+    host.toggleAttribute('data-float',false);
     host.toggleAttribute('data-shorts',shorts);
     host.dataset.videoUrl=url;
     if (anchor?.after) {

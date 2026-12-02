@@ -30,6 +30,16 @@ class HostRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(self.command(Path(folder))[:3],[sys.executable,'-m','yt_dlp'])
 
+    def test_facebook_reel_and_video_urls(self):
+        self.assertEqual(host.canonical_url('https://www.facebook.com/reel/1234567890123/?s=single_unit'),'https://www.facebook.com/reel/1234567890123')
+        self.assertEqual(host.canonical_url('https://m.facebook.com/reels/1234567890123/'),'https://www.facebook.com/reel/1234567890123')
+        self.assertEqual(host.canonical_url('https://www.facebook.com/watch/?v=9876543210123'),'https://www.facebook.com/watch/?v=9876543210123')
+        self.assertEqual(host.canonical_url('https://www.facebook.com/somepage/videos/9876543210123/'),'https://www.facebook.com/watch/?v=9876543210123')
+        self.assertEqual(host.canonical_url('https://www.facebook.com/share/r/1AbCdEf234/'),'https://www.facebook.com/share/r/1AbCdEf234/')
+        self.assertEqual(host.canonical_url('https://fb.watch/abcDEF1234/'),'https://fb.watch/abcDEF1234/')
+        with self.assertRaises(ValueError):
+            host.canonical_url('https://www.facebook.com/profile.php?id=12345')
+
     def test_custom_target_folder_and_ask_folder(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);(root/'tools').mkdir();(root/'tools/yt-dlp.exe').touch()

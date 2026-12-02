@@ -22,24 +22,46 @@ def send(kind, message, **extra):
 
 def canonical_url(value):
     if not isinstance(value, str) or len(value) > 2048:
-        raise ValueError('Invalid YouTube URL')
+        raise ValueError('Invalid video URL')
     u = urlsplit(value)
     if u.scheme != 'https' or u.username or u.password or u.port not in (None,443):
-        raise ValueError('Use an HTTPS YouTube video URL')
+        raise ValueError('Use an HTTPS YouTube or Facebook video URL')
     host = u.hostname
     if host == 'youtu.be':
         video = u.path.strip('/')
-    elif host in ('youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'):
+        if re.fullmatch(r'[A-Za-z0-9_-]{11}',video):
+            return 'https://www.youtube.com/watch?v=' + video
+        raise ValueError('The URL must point to one YouTube video')
+    if host in ('youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'):
         if u.path == '/watch':
             video = parse_qs(u.query).get('v',[''])[0]
         else:
             match = re.fullmatch(r'/(?:shorts|live|embed)/([A-Za-z0-9_-]{11})/?',u.path)
             video = match.group(1) if match else ''
-    else:
-        raise ValueError('Only YouTube video links are accepted')
-    if not re.fullmatch(r'[A-Za-z0-9_-]{11}',video):
-        raise ValueError('The URL must point to one YouTube video')
-    return 'https://www.youtube.com/watch?v=' + video
+        if not re.fullmatch(r'[A-Za-z0-9_-]{11}',video):
+            raise ValueError('The URL must point to one YouTube video')
+        return 'https://www.youtube.com/watch?v=' + video
+    if host in ('facebook.com','www.facebook.com','m.facebook.com','web.facebook.com'):
+        reel = re.fullmatch(r'/reels?/(\d{5,30})/?',u.path)
+        if reel:
+            return 'https://www.facebook.com/reel/' + reel.group(1)
+        if re.fullmatch(r'/watch/?',u.path):
+            vid = parse_qs(u.query).get('v',[''])[0]
+            if re.fullmatch(r'\d{5,30}',vid):
+                return 'https://www.facebook.com/watch/?v=' + vid
+        vid = re.search(r'(?:^|/)videos/(?:[^/]+/)?(\d{5,30})/?$',u.path)
+        if vid:
+            return 'https://www.facebook.com/watch/?v=' + vid.group(1)
+        share = re.fullmatch(r'/share/([rv])/([A-Za-z0-9_-]{6,64})/?',u.path)
+        if share:
+            return f'https://www.facebook.com/share/{share.group(1)}/{share.group(2)}/'
+        raise ValueError('The URL must point to one Facebook Reel or video')
+    if host == 'fb.watch':
+        token = re.fullmatch(r'/([A-Za-z0-9_-]{4,64})/?',u.path)
+        if token:
+            return f'https://fb.watch/{token.group(1)}/'
+        raise ValueError('The URL must point to one Facebook video')
+    raise ValueError('Only YouTube and Facebook video links are accepted')
 
 def tool(name):
     local = ROOT / 'tools' / (name + '.exe')
@@ -144,7 +166,7 @@ def build_command(request):
     if mode == 'mp3':
         command += ['-f','bestaudio/best','-x','--audio-format','mp3','--audio-quality','192K']
     else:
-        command += ['-f',f'bv*[ext=mp4][height<={quality}]+ba[ext=m4a]/b[ext=mp4][height<={quality}]',
+        command += ['-f',f'bv*[ext=mp4][height<={quality}]+ba[ext=m4a]/b[ext=mp4][height<={quality}]/bv*[height<={quality}]+ba/b[height<={quality}]/b',
                     '--merge-output-format','mp4']
     return command + ['--',url]
 
