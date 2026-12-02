@@ -156,13 +156,13 @@ def build_command(request):
     standalone = ROOT / 'tools' / 'yt-dlp.exe'
     executable = [str(standalone)] if standalone.is_file() else [sys.executable,'-m','yt_dlp']
     command = executable + ['--ignore-config','--no-playlist','--no-overwrites',
-               '--windows-filenames','--trim-filenames','160','--newline','--no-colors',
+               '--windows-filenames','--trim-filenames','100','--newline','--no-colors',
                '--progress','--progress-delta','0.5',
                '--progress-template','download:PROGRESS:%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
                '--progress-template','postprocess:POSTPROCESS:%(progress.status)s',
                '--print','after_move:FILE:%(filepath)s','--no-simulate',
                '--ffmpeg-location',str(Path(ffmpeg).parent),'--js-runtimes','deno:'+deno,
-               '-P',str(target),'-o','%(title)s [%(id)s].%(ext)s']
+               '-P',str(target),'-o','%(title).80s [%(id)s].%(ext)s']
     if mode == 'mp3':
         command += ['-f','bestaudio/best','-x','--audio-format','mp3','--audio-quality','192K']
     else:
