@@ -52,6 +52,21 @@ class HostRuntimeTests(unittest.TestCase):
             host.download({'url':'https://www.youtube.com/shorts/1Ujb6FTm59I','format':'mp4','quality':1080,'askFolder':True})
         self.assertEqual(events[-1][0],'cancelled')
 
+    def test_stone_download_uses_the_episode_origin(self):
+        stream = 'https://op.orwebn.cn/videos5/abcd/abcd.m3u8'
+        with patch.object(host, 'tool', return_value='ffmpeg.exe'):
+            for domain in ('stone.wgssxzmb.cc', 'stone.mwfygywc.cc'):
+                with self.subTest(domain=domain):
+                    origin = 'https://' + domain
+                    command = host.build_command({'url': origin + '/drama/video/4165/ep-7/',
+                                                  'stream': stream, 'format': 'mp4'})
+                    self.assertEqual(command[command.index('--referer') + 1], origin + '/')
+                    self.assertEqual(command[command.index('-o') + 1], 'Stone 4165 - EP 7.%(ext)s')
+                    self.assertEqual(command[-1], stream)
+            with self.assertRaises(ValueError):
+                host.build_command({'url': 'https://stone.mwfygywc.cc.example.com/drama/video/4165/ep-7/',
+                                    'stream': stream, 'format': 'mp4'})
+
     def test_progress_speed_eta_processing_and_completion(self):
         class Process:
             stdout=io.StringIO('PROGRESS: 42.5%|2.5MiB/s|00:12\nPOSTPROCESS:started\nFILE:C:/Downloads/song.mp3\n')

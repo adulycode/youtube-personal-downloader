@@ -1,5 +1,5 @@
 (() => {
-  if (location.hostname !== 'stone.wgssxzmb.cc') return;
+  if (!isStoneOrigin(location.origin)) return;
   const mount = document.createElement('span');
   const ui = mount.attachShadow({mode:'open'});
   ui.innerHTML = `<style>
@@ -96,9 +96,14 @@
 })();
 
 (() => {
-  if (location.hostname === 'stone.wgssxzmb.cc') return;
+  if (isStoneOrigin(location.origin)) return;
   let host, ui, job = {}, scheduled = false, lastURL = '', starting = false, polling = false, revision = 0;
   const get = id => ui.querySelector('#' + id);
+  function extensionActive() {
+    if (chrome.runtime?.id) return true;
+    host?.remove();
+    return false;
+  }
   function receiveJob(next) {
     if (!next || starting) return;
     if (next.updatedAt && job.updatedAt && next.updatedAt < job.updatedAt) return;
@@ -107,7 +112,7 @@
     render();
   }
   async function refreshJob() {
-    if (polling || starting || !ui || (!job.busy && get('menu').hidden)) return;
+    if (!extensionActive() || polling || starting || !ui || (!job.busy && get('menu').hidden)) return;
     polling=true;
     try {const r=await chrome.runtime.sendMessage({action:'get_job'});receiveJob(r?.job);} catch {} finally {polling=false;}
   }
@@ -223,13 +228,15 @@
       const custom = get('folder').value.trim();
       get('folderHint').innerHTML = 'บันทึกใน ' + (custom ? custom.replace(/[<>&]/g,'') : 'Downloads / YouTube Personal') + '<br>ใช้กับเนื้อหาที่คุณมีสิทธิ์ดาวน์โหลด';
     };
-    get('folder').onchange = () => {
+    get('folder').onchange = async () => {
+      if (!extensionActive()) return;
       const val = get('folder').value.trim();
-      chrome.storage.local.set({downloadDir:val});
       updateHint();
+      try {await chrome.storage.local.set({downloadDir:val});} catch {}
     };
-    get('askFolder').onchange = () => {
-      chrome.storage.local.set({askFolder:get('askFolder').checked});
+    get('askFolder').onchange = async () => {
+      if (!extensionActive()) return;
+      try {await chrome.storage.local.set({askFolder:get('askFolder').checked});} catch {}
     };
     get('pickFolder').onclick = async () => {
       get('pickFolder').disabled = true;
@@ -238,7 +245,7 @@
         if (r?.folder) {get('folder').value = r.folder;updateHint();}
       } catch {} finally {get('pickFolder').disabled = !!job.busy;}
     };
-    chrome.storage.local.get(['downloadDir','askFolder']).then(s => {
+    Promise.resolve().then(() => chrome.storage.local.get(['downloadDir','askFolder'])).then(s => {
       if (typeof s.downloadDir === 'string') get('folder').value = s.downloadDir;
       if (typeof s.askFolder === 'boolean') get('askFolder').checked = s.askFolder;
       updateHint();
@@ -291,6 +298,7 @@
   }
   function mount() {
     scheduled = false;
+    if (!extensionActive()) return;
     const url = youtubeVideoURL(location.href);
     if (url !== lastURL) {close();lastURL=url;}
     if (!url) {host?.remove();return;}
@@ -320,9 +328,11 @@
       if (anchor.after.nextElementSibling !== host) anchor.after.after(host);
     } else if (host.parentElement !== target) target.append(host);
   }
-  function schedule() {if (!scheduled) {scheduled=true;setTimeout(mount,150);}}
+  function schedule() {if (!scheduled && extensionActive()) {scheduled=true;setTimeout(mount,150);}}
   const initialRevision=revision;
-  chrome.storage.local.get('job').then(({job:s})=>{if(revision===initialRevision) receiveJob(s||{});}).catch(()=>{});
+  Promise.resolve().then(() => chrome.storage.local.get('job')).then(({job:s})=>{
+    if(revision===initialRevision) receiveJob(s||{});
+  }).catch(()=>{});
   chrome.storage.onChanged.addListener(c=>{
     if(c.job) receiveJob(c.job.newValue||{});
     if(ui && c.downloadDir) {get('folder').value = c.downloadDir.newValue || '';get('folder').dispatchEvent(new Event('input'));}

@@ -1,7 +1,9 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const root=path.resolve(__dirname,'..');
 let listener,receive,disconnected,nativeRequest;
-const stonePage='https://stone.wgssxzmb.cc/drama/video/4165/ep-7/';
+const stonePages=['https://stone.wgssxzmb.cc/drama/video/4165/ep-7/',
+  'https://stone.mwfygywc.cc/drama/video/4165/ep-7/'];
+let stonePage=stonePages[0];
 const stored={};
 const connection={
   onMessage:{addListener:f=>receive=f},onDisconnect:{addListener:f=>disconnected=f},
@@ -32,15 +34,19 @@ const send=(message,sender={})=>new Promise(resolve=>listener(message,{id:'test'
   assert.equal(current.job.stage,'done');assert.equal(current.job.percent,100);assert.equal(current.job.busy,false);
   await new Promise(resolve=>setImmediate(resolve));assert.equal(stored.job.stage,'done');
   console.log('PASS: start acknowledgment and job polling track progress, processing and completion');
-  const sender={url:stonePage,tab:{id:42},frameId:0};
   const stream='https://op.orwebn.cn/videos5/abcd/abcd.m3u8';
-  const request={action:'start',url:stonePage,stream,format:'mp3'};
-  assert((await send({...request,stream:'https://example.com/abcd.m3u8'},sender)).error);
-  assert((await send({...request,url:stonePage.replace('ep-7','ep-8')},sender)).error);
-  assert((await send(request,{...sender,frameId:1})).error);
-  assert((await send(request,sender)).ok);
-  assert.equal(nativeRequest.stream,stream);
-  assert.equal(nativeRequest.format,'mp4');
-  receive({type:'done',message:'saved'});
+  for (const page of stonePages) {
+    stonePage=page;
+    const sender={url:page,tab:{id:42},frameId:0};
+    const request={action:'start',url:page,stream,format:'mp3'};
+    assert((await send({...request,stream:'https://example.com/abcd.m3u8'},sender)).error);
+    assert((await send({...request,url:page.replace('ep-7','ep-8')},sender)).error);
+    assert((await send({...request,url:stonePages.find(other=>other!==page)},sender)).error);
+    assert((await send(request,{...sender,frameId:1})).error);
+    assert((await send(request,sender)).ok);
+    assert.equal(nativeRequest.stream,stream);
+    assert.equal(nativeRequest.format,'mp4');
+    receive({type:'done',message:'saved'});
+  }
   console.log('PASS: Stone download requires the active episode, main frame, and supported stream');
 })().catch(error=>{console.error(error);process.exit(1)});

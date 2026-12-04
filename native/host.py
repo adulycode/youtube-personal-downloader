@@ -143,7 +143,12 @@ def pick_folder(initial=None):
 
 def build_command(request):
     page_url = request.get('url')
-    episode = re.fullmatch(r'https://stone\.wgssxzmb\.cc/drama/video/(\d{1,12})/ep-(\d{1,6})/', page_url or '') if isinstance(page_url, str) else None
+    episode = None
+    if isinstance(page_url, str):
+        episode = re.fullmatch(
+            r'(?P<origin>https://stone\.(?:wgssxzmb|mwfygywc)\.cc)/drama/video/'
+            r'(?P<series>\d{1,12})/ep-(?P<number>\d{1,6})/', page_url,
+        )
     url = canonical_url(page_url) if episode is None else request.get('stream')
     if episode is not None:
         stream = urlsplit(url if isinstance(url, str) and len(url) <= 2048 else '')
@@ -170,8 +175,8 @@ def build_command(request):
                '--print','after_move:FILE:%(filepath)s','--no-simulate',
                '--ffmpeg-location',str(Path(ffmpeg).parent),'-P',str(target)]
     if episode is not None:
-        return command + ['--referer','https://stone.wgssxzmb.cc/','--remux-video','mp4',
-                          '-o',f'Stone {episode[1]} - EP {episode[2]}.%(ext)s','--',url]
+        return command + ['--referer', episode['origin'] + '/', '--remux-video', 'mp4',
+                          '-o', f"Stone {episode['series']} - EP {episode['number']}.%(ext)s", '--', url]
     command += ['--js-runtimes','deno:'+tool('deno'),'-o','%(title).80s [%(id)s].%(ext)s']
     if mode == 'mp3':
         command += ['-f','bestaudio/best','-x','--audio-format','mp3','--audio-quality','192K']
