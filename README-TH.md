@@ -1,4 +1,4 @@
-# YouTube Personal Downloader 1.6.4 — Windows 10/11 64-bit
+# YouTube Personal Downloader — Windows 10/11 64-bit
 
 ## ส่งให้ผู้ใช้ใหม่
 
@@ -32,6 +32,7 @@ INSTALL.cmd รุ่นนี้ดาวน์โหลด runtime ที่�
 รองรับคลิปปกติและ YouTube Shorts เลือก MP4 สูงสุด 720p/1080p/4K หรือเสียง MP3 192 kbps
 ดาวน์โหลดครั้งละคลิป บันทึกที่ %USERPROFILE%\Downloads\YouTube Personal
 กดไอคอนใกล้ Share เพื่อเลือกไฟล์ ใช้กับเนื้อหาที่คุณมีสิทธิ์ดาวน์โหลด
+สำหรับหน้าเล่นตอนบน stone.wgssxzmb.cc ให้กดเล่นก่อน แล้วกด **↓ MP4** บนแถบควบคุมวิดีโอ ไฟล์จะบันทึกตามโฟลเดอร์ที่ตั้งไว้ในส่วนขยาย
 อัปเดตโค้ดจาก public GitHub Releases ทุก 6 ชั่วโมงขณะเปิด Chrome หรือกดตรวจอัปเดตใน popup
 ดูเวอร์ชัน วันที่เผยแพร่ และเวลาตรวจล่าสุดได้ใน popup หลังอัปเดตให้รีเฟรชหน้า YouTube
 การอัปเดตโค้ดไม่เปลี่ยน binary dependency อัตโนมัติ หากต้องอัปเดตโปรแกรมเหล่านั้นให้เปิด Setup รุ่นใหม่

@@ -1,4 +1,96 @@
 (() => {
+  if (location.hostname !== 'stone.wgssxzmb.cc') return;
+  const mount = document.createElement('span');
+  const ui = mount.attachShadow({mode:'open'});
+  ui.innerHTML = `<style>
+    :host{display:inline-flex;align-items:center;position:relative;vertical-align:middle;margin-inline:4px}
+    button{min-height:32px;padding:0 9px;border:1px solid #91b8ff;border-radius:6px;background:#172943;color:#fff;font:600 12px system-ui;cursor:pointer;white-space:nowrap}
+    button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    button[aria-disabled=true]{cursor:wait}
+    #status:not(:empty){position:absolute;right:0;bottom:calc(100% + 8px);min-width:180px;width:max-content;max-width:min(280px,70vw);padding:8px 10px;border-radius:6px;background:#172943;color:#fff;font:12px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none}
+  </style>
+  <button type="button" aria-describedby="status">↓ MP4</button>
+  <span id="status" role="status"></span>`;
+  const button = ui.querySelector('button');
+  const status = ui.querySelector('#status');
+  button.setAttribute('aria-label','ดาวน์โหลดตอนนี้เป็น MP4');
+
+  let busy = false;
+  let tracking = false;
+  let episode = '';
+  let oldStream = '';
+  let episodeStream = '';
+  const isPlaybackRequest = entry =>
+    entry.initiatorType === 'xmlhttprequest' && isStoneStreamURL(entry.name);
+  let streamEntry = performance.getEntriesByType('resource').findLast(isPlaybackRequest);
+  function latestStream() {
+    return streamEntry?.name;
+  }
+  function attach() {
+    const current = stoneEpisodeURL(location.href);
+    if (current !== episode) {
+      if (episode) oldStream = episodeStream;
+      episode = current;
+      episodeStream = '';
+      status.textContent = '';
+    }
+    if (!current) {
+      mount.remove();
+      return;
+    }
+    const controls = document.querySelector('.dplayer .dplayer-icons-right');
+    if (controls && mount.parentElement !== controls) controls.prepend(mount);
+    const stream = latestStream();
+    if (stream && stream !== oldStream) episodeStream = stream;
+  }
+  function render(job) {
+    busy = Boolean(job.busy);
+    button.setAttribute('aria-disabled',String(busy));
+    if (tracking) {
+      status.textContent = job.message || '';
+      if (!busy) tracking = false;
+    }
+  }
+  chrome.storage.local.get('job').then(({job})=>render(job || {})).catch(()=>{});
+  chrome.storage.onChanged.addListener(changes => {
+    if (changes.job) render(changes.job.newValue || {});
+  });
+  button.addEventListener('click', async () => {
+    if (busy) return;
+    attach();
+    const video = mount.closest('.dplayer')?.querySelector('video');
+    const stream = latestStream();
+    if (!episode || !video?.played.length || !stream || stream === oldStream) {
+      status.textContent = 'กดเล่นตอนนี้ก่อน แล้วลองดาวน์โหลดอีกครั้ง';
+      return;
+    }
+    tracking = true;
+    render({busy:true,message:'กำลังเริ่มดาวน์โหลด…'});
+    try {
+      const result = await chrome.runtime.sendMessage({action:'start',url:episode,stream});
+      if (result?.ok) {
+        if (tracking && result.job?.busy) render(result.job);
+        return;
+      }
+      render({busy:false,message:result?.error || 'เริ่มดาวน์โหลดไม่ได้'});
+    } catch {
+      render({busy:false,message:'กรุณารีเฟรชหน้าเว็บ แล้วลองอีกครั้ง'});
+    }
+  });
+  new PerformanceObserver(list => {
+    const entry = list.getEntries().findLast(isPlaybackRequest);
+    if (entry && (!streamEntry || entry.startTime >= streamEntry.startTime)) {
+      streamEntry = entry;
+      attach();
+    }
+  }).observe({type:'resource',buffered:true});
+  new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('popstate',attach);
+  attach();
+})();
+
+(() => {
+  if (location.hostname === 'stone.wgssxzmb.cc') return;
   let host, ui, job = {}, scheduled = false, lastURL = '', starting = false, polling = false, revision = 0;
   const get = id => ui.querySelector('#' + id);
   function receiveJob(next) {

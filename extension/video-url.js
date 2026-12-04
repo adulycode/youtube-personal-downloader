@@ -25,3 +25,21 @@ globalThis.youtubeVideoURL = function(value) {
     return null;
   } catch {return null;}
 };
+
+globalThis.stoneEpisodeURL = function(value) {
+  try {
+    const url = new URL(value);
+    const episode = url.pathname.match(/^\/drama\/video\/(\d{1,12})\/ep-(\d{1,6})\/?$/);
+    if (url.origin !== 'https://stone.wgssxzmb.cc' || url.username || url.password || !episode) return null;
+    return url.origin + `/drama/video/${episode[1]}/ep-${episode[2]}/`;
+  } catch {return null;}
+};
+
+globalThis.isStoneStreamURL = function(value) {
+  if (typeof value !== 'string' || value.length > 2048) return false;
+  try {
+    const url = new URL(value);
+    return url.origin === 'https://op.orwebn.cn' && !url.username && !url.password &&
+      !url.hash && /^\/(?:videos\d+\/[a-f0-9]+|m3m)\/[a-f0-9]+\.m3u8$/i.test(url.pathname);
+  } catch {return false;}
+};

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube Personal Downloader",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "ดาวน์โหลดวิดีโอหรือเสียงที่คุณมีสิทธิ์บันทึก ผ่านโปรแกรมบนเครื่อง",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -26,7 +26,8 @@
     "https://facebook.com/*",
     "https://m.facebook.com/*",
     "https://web.facebook.com/*",
-    "https://fb.watch/*"
+    "https://fb.watch/*",
+    "https://stone.wgssxzmb.cc/*"
   ],
   "content_scripts": [
     {
@@ -46,7 +47,12 @@
         "content.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://stone.wgssxzmb.cc/drama/video/*"],
+      "js": ["video-url.js", "content.js"],
+      "run_at": "document_idle"
     }
   ],
-  "version_name": "1.7.1 (2026-12-03)"
+  "version_name": "1.7.2 (2026-12-04)"
 }

@@ -1,13 +1,14 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const root=path.resolve(__dirname,'..');
-let listener,receive,disconnected;
+let listener,receive,disconnected,nativeRequest;
+const stonePage='https://stone.wgssxzmb.cc/drama/video/4165/ep-7/';
 const stored={};
 const connection={
   onMessage:{addListener:f=>receive=f},onDisconnect:{addListener:f=>disconnected=f},
-  postMessage:()=>{},disconnect:()=>disconnected?.()
+  postMessage:msg=>{nativeRequest=msg;},disconnect:()=>disconnected?.()
 };
 const context={URL,Date,setTimeout,clearTimeout,chrome:{
-  tabs:{query:async()=>[{url:'https://www.youtube.com/shorts/1Ujb6FTm59I'}]},
+  tabs:{query:async()=>[{url:'https://www.youtube.com/shorts/1Ujb6FTm59I'}],get:async()=>({url:stonePage})},
   runtime:{id:'test',onStartup:{addListener:()=>{}},onInstalled:{addListener:()=>{}},
     onMessage:{addListener:f=>listener=f},connectNative:()=>connection},
   alarms:{create:()=>{},onAlarm:{addListener:()=>{}}},
@@ -16,7 +17,7 @@ const context={URL,Date,setTimeout,clearTimeout,chrome:{
 vm.createContext(context);
 context.importScripts=file=>vm.runInContext(fs.readFileSync(path.join(root,'extension',file),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(root,'extension/background.js'),'utf8'),context);
-const send=message=>new Promise(resolve=>listener(message,{id:'test'},resolve));
+const send=(message,sender={})=>new Promise(resolve=>listener(message,{id:'test',...sender},resolve));
 (async()=>{
   const started=await send({action:'start',url:'https://www.youtube.com/watch?v=1Ujb6FTm59I',format:'mp4',quality:1080});
   assert(started.ok);assert(started.job.busy);assert.equal(started.job.stage,'connecting');
@@ -31,4 +32,15 @@ const send=message=>new Promise(resolve=>listener(message,{id:'test'},resolve));
   assert.equal(current.job.stage,'done');assert.equal(current.job.percent,100);assert.equal(current.job.busy,false);
   await new Promise(resolve=>setImmediate(resolve));assert.equal(stored.job.stage,'done');
   console.log('PASS: start acknowledgment and job polling track progress, processing and completion');
+  const sender={url:stonePage,tab:{id:42},frameId:0};
+  const stream='https://op.orwebn.cn/videos5/abcd/abcd.m3u8';
+  const request={action:'start',url:stonePage,stream,format:'mp3'};
+  assert((await send({...request,stream:'https://example.com/abcd.m3u8'},sender)).error);
+  assert((await send({...request,url:stonePage.replace('ep-7','ep-8')},sender)).error);
+  assert((await send(request,{...sender,frameId:1})).error);
+  assert((await send(request,sender)).ok);
+  assert.equal(nativeRequest.stream,stream);
+  assert.equal(nativeRequest.format,'mp4');
+  receive({type:'done',message:'saved'});
+  console.log('PASS: Stone download requires the active episode, main frame, and supported stream');
 })().catch(error=>{console.error(error);process.exit(1)});

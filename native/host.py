@@ -142,7 +142,15 @@ def pick_folder(initial=None):
         Release(dlg)
 
 def build_command(request):
-    url = canonical_url(request.get('url'))
+    page_url = request.get('url')
+    episode = re.fullmatch(r'https://stone\.wgssxzmb\.cc/drama/video/(\d{1,12})/ep-(\d{1,6})/', page_url or '') if isinstance(page_url, str) else None
+    url = canonical_url(page_url) if episode is None else request.get('stream')
+    if episode is not None:
+        stream = urlsplit(url if isinstance(url, str) and len(url) <= 2048 else '')
+        if (stream.scheme != 'https' or stream.netloc not in ('op.orwebn.cn', 'op.orwebn.cn:443')
+                or stream.fragment or re.search(r'[\x00-\x20\x7f]', url or '')
+                or not re.fullmatch(r'/(?:videos\d+/[a-f0-9]+|m3m)/[a-f0-9]+\.m3u8', stream.path, re.IGNORECASE)):
+            raise ValueError('ไม่พบลิงก์สตรีมของตอนที่เปิดอยู่')
     mode = request.get('format')
     if mode not in ('mp3','mp4'):
         raise ValueError('Invalid format')
@@ -152,7 +160,6 @@ def build_command(request):
     target = target_folder(request.get('folder'))
     ffmpeg = tool('ffmpeg')
     tool('ffprobe')
-    deno = tool('deno')
     standalone = ROOT / 'tools' / 'yt-dlp.exe'
     executable = [str(standalone)] if standalone.is_file() else [sys.executable,'-m','yt_dlp']
     command = executable + ['--ignore-config','--no-playlist','--no-overwrites',
@@ -161,8 +168,11 @@ def build_command(request):
                '--progress-template','download:PROGRESS:%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
                '--progress-template','postprocess:POSTPROCESS:%(progress.status)s',
                '--print','after_move:FILE:%(filepath)s','--no-simulate',
-               '--ffmpeg-location',str(Path(ffmpeg).parent),'--js-runtimes','deno:'+deno,
-               '-P',str(target),'-o','%(title).80s [%(id)s].%(ext)s']
+               '--ffmpeg-location',str(Path(ffmpeg).parent),'-P',str(target)]
+    if episode is not None:
+        return command + ['--referer','https://stone.wgssxzmb.cc/','--remux-video','mp4',
+                          '-o',f'Stone {episode[1]} - EP {episode[2]}.%(ext)s','--',url]
+    command += ['--js-runtimes','deno:'+tool('deno'),'-o','%(title).80s [%(id)s].%(ext)s']
     if mode == 'mp3':
         command += ['-f','bestaudio/best','-x','--audio-format','mp3','--audio-quality','192K']
     else:
@@ -230,7 +240,8 @@ def download(request):
         if CANCEL.is_set():
             send('cancelled','ยกเลิกแล้ว (ไฟล์ชั่วคราวอาจยังอยู่ในโฟลเดอร์ดาวน์โหลด)')
         elif code:
-            send('error','ดาวน์โหลดไม่สำเร็จ: '+' | '.join(recent)[-2500:])
+            details = re.sub(r'auth_key=[^&\s\'"]+', 'auth_key=[redacted]', ' | '.join(recent))
+            send('error','ดาวน์โหลดไม่สำเร็จ: '+details[-2500:])
         else:
             send('done','บันทึกแล้ว: '+(output or str(target)))
     except Exception as exc:
