@@ -12,12 +12,14 @@ chrome.storage.local.get(['installedAt','lastUpdateCheckAt']).then(updateDates);
 chrome.storage.onChanged.addListener(c=>{if(c.installedAt || c.lastUpdateCheckAt) chrome.storage.local.get(['installedAt','lastUpdateCheckAt']).then(updateDates);});
 $('extensionId').textContent = chrome.runtime.id;
 let allowed = false;
+let stonePage = false;
 let lastJob = {};
 $('url').readOnly = true;
 $('start').disabled = true;
 function render(s = {}) {
   lastJob = s;
-  $('status').textContent = allowed ? (s.message || 'พร้อมใช้งาน') : 'เปิดหน้าวิดีโอ YouTube หรือ Facebook เพื่อดาวน์โหลด';
+  $('status').textContent = stonePage ? 'กดปุ่ม MP4 ใต้ปุ่มแชร์บนหน้าเล่นวิดีโอ' :
+    allowed ? (s.message || 'พร้อมใช้งาน') : 'เปิดหน้าวิดีโอ YouTube หรือ Facebook เพื่อดาวน์โหลด';
   $('start').disabled = !allowed || !!s.busy;
   $('cancel').disabled = !allowed || !s.busy;
   if (s.busy && s.percent == null) $('progress').removeAttribute('value');
@@ -27,6 +29,7 @@ chrome.storage.local.get('job').then(({job}) => render(job));
 chrome.storage.onChanged.addListener(changes => {if(changes.job) render(changes.job.newValue);});
 chrome.tabs.query({active:true,currentWindow:true}).then(([tab]) => {
   const url = youtubeVideoURL(tab?.url);
+  stonePage = Boolean(stoneEpisodeURL(tab?.url));
   allowed = !!url;
   $('url').value = url || '';
   render(lastJob);

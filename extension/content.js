@@ -3,13 +3,17 @@
   const mount = document.createElement('span');
   const ui = mount.attachShadow({mode:'open'});
   ui.innerHTML = `<style>
-    :host{display:inline-flex;align-items:center;position:relative;vertical-align:middle;margin-inline:4px}
-    button{min-height:32px;padding:0 9px;border:1px solid #91b8ff;border-radius:6px;background:#172943;color:#fff;font:600 12px system-ui;cursor:pointer;white-space:nowrap}
+    :host{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);display:block;color:#fff}
+    button{display:grid;justify-items:center;gap:3px;min-width:44px;min-height:44px;padding:2px 4px;border:0;border-radius:6px;background:transparent;color:inherit;font:600 12px/1.2 system-ui;text-shadow:0 1px 3px #000;cursor:pointer}
+    button:hover{background:#ffffff24}
     button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     button[aria-disabled=true]{cursor:wait}
-    #status:not(:empty){position:absolute;right:0;bottom:calc(100% + 8px);min-width:180px;width:max-content;max-width:min(280px,70vw);padding:8px 10px;border-radius:6px;background:#172943;color:#fff;font:12px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none}
+    #status:not(:empty){position:absolute;right:calc(100% + 8px);top:0;min-width:150px;width:max-content;max-width:min(280px,65vw);padding:8px 10px;border-radius:6px;background:#172943;color:#fff;font:12px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none}
   </style>
-  <button type="button" aria-describedby="status">↓ MP4</button>
+  <button type="button" aria-describedby="status">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+    <span>MP4</span>
+  </button>
   <span id="status" role="status"></span>`;
   const button = ui.querySelector('button');
   const status = ui.querySelector('#status');
@@ -38,8 +42,9 @@
       mount.remove();
       return;
     }
-    const controls = document.querySelector('.dplayer .dplayer-icons-right');
-    if (controls && mount.parentElement !== controls) controls.prepend(mount);
+    const share = Array.from(document.querySelectorAll('.drama-play button[aria-label="分享"]'))
+      .find(control => control.getClientRects().length);
+    if (share && share.nextElementSibling !== mount) share.after(mount);
     const stream = latestStream();
     if (stream && stream !== oldStream) episodeStream = stream;
   }
@@ -58,7 +63,7 @@
   button.addEventListener('click', async () => {
     if (busy) return;
     attach();
-    const video = mount.closest('.dplayer')?.querySelector('video');
+    const video = mount.closest('.drama-play')?.querySelector('.dplayer video');
     const stream = latestStream();
     if (!episode || !video?.played.length || !stream || stream === oldStream) {
       status.textContent = 'กดเล่นตอนนี้ก่อน แล้วลองดาวน์โหลดอีกครั้ง';
@@ -86,6 +91,7 @@
   }).observe({type:'resource',buffered:true});
   new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});
   window.addEventListener('popstate',attach);
+  window.addEventListener('resize',attach);
   attach();
 })();
 
