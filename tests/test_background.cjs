@@ -35,6 +35,18 @@ const send=(message,sender={})=>new Promise(resolve=>listener(message,{id:'test'
   await new Promise(resolve=>setImmediate(resolve));assert.equal(stored.job.stage,'done');
   console.log('PASS: start acknowledgment and job polling track progress, processing and completion');
   const stream='https://op.orwebn.cn/videos5/abcd/abcd.m3u8';
+  const firstEpisode='https://stone.mwfygywc.cc/drama/video/4165/ep-1/';
+  stonePage='https://stone.mwfygywc.cc/drama/video/4165/';
+  assert.equal(context.stoneEpisodeURL(stonePage),firstEpisode);
+  assert.equal(context.stoneEpisodeURL(stonePage+'details/'),null);
+  const firstSender={url:stonePage,tab:{id:42},frameId:0};
+  const firstRequest={action:'start',url:firstEpisode,stream};
+  assert((await send({...firstRequest,url:firstEpisode.replace('ep-1','ep-2')},firstSender)).error);
+  assert((await send(firstRequest,firstSender)).ok);
+  assert.equal(nativeRequest.url,firstEpisode);
+  assert.equal(nativeRequest.format,'mp4');
+  receive({type:'done',message:'saved'});
+  console.log('PASS: the Stone series URL downloads episode one');
   for (const page of stonePages) {
     stonePage=page;
     const sender={url:page,tab:{id:42},frameId:0};

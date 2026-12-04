@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Soul Downloader",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "description": "ดาวน์โหลดวิดีโอหรือเสียงที่คุณมีสิทธิ์บันทึก ผ่านโปรแกรมบนเครื่อง",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -59,5 +59,5 @@
       "run_at": "document_idle"
     }
   ],
-  "version_name": "1.7.6 (2026-12-04)"
+  "version_name": "1.7.7 (2026-12-04)"
 }

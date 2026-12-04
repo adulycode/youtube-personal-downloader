@@ -32,9 +32,10 @@ globalThis.isStoneOrigin = origin =>
 globalThis.stoneEpisodeURL = function(value) {
   try {
     const url = new URL(value);
-    const episode = url.pathname.match(/^\/drama\/video\/(\d{1,12})\/ep-(\d{1,6})\/?$/);
+    const episode = url.pathname.match(/^\/drama\/video\/(\d{1,12})(?:\/ep-(\d{1,6}))?\/?$/);
     if (!isStoneOrigin(url.origin) || url.username || url.password || !episode) return null;
-    return url.origin + `/drama/video/${episode[1]}/ep-${episode[2]}/`;
+    // Stone uses the series URL while playing episode one.
+    return url.origin + `/drama/video/${episode[1]}/ep-${episode[2] || '1'}/`;
   } catch {return null;}
 };
 
