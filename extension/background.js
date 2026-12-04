@@ -18,7 +18,7 @@ async function setDownloaderIcon() {
     imageData[size]=ctx.getImageData(0,0,size,size);
   }
   await chrome.action.setIcon({imageData});
-  await chrome.action.setTitle({title:'YouTube Downloader · MP4 / MP3'});
+  await chrome.action.setTitle({title:'Soul Downloader · MP4 / MP3'});
 }
 let port = null;
 let running = false;

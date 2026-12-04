@@ -11,7 +11,7 @@ class Setup {
         bool test=args.Length==2 && args[0]=="--test-root";
         string temp=Path.Combine(Path.GetTempPath(),"YouTubeDownloaderSetup-"+Guid.NewGuid().ToString("N"));
         try {
-            Console.WriteLine("YouTube Personal Downloader - All-in-one Setup");
+            Console.WriteLine("Soul Downloader - All-in-one Setup");
             Console.WriteLine("Preparing bundled tools. No Python installation or GitHub login is needed.\n");
             Directory.CreateDirectory(temp);
             string zip=Path.Combine(temp,"payload.zip");

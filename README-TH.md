@@ -1,4 +1,6 @@
-# YouTube Personal Downloader — Windows 10/11 64-bit
+# Soul Downloader — Windows 10/11 64-bit
+
+ผู้ก่อตั้งคือ Soul
 
 ## ส่งให้ผู้ใช้ใหม่
 

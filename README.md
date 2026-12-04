@@ -1,4 +1,6 @@
-# YouTube Personal Downloader
+# Soul Downloader
+
+Founder: Soul
 
 Windows 10/11 x64 Chrome extension and native helper. See README-TH.md.
 

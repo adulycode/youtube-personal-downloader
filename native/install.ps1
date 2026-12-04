@@ -86,7 +86,7 @@ foreach($tool in @(@{Name='yt-dlp.exe';Arg='--version'},@{Name='ffmpeg.exe';Arg=
 $launcher=Join-Path $nativeRoot 'host.cmd'
 [IO.File]::WriteAllText($launcher,('@echo off'+"`r`n"+'"%~dp0runtime\python.exe" "%~dp0host.py"'+"`r`n"),[Text.Encoding]::ASCII)
 $manifestPath=Join-Path $nativeRoot 'com.personal.youtube_downloader.json'
-$manifest=@{name='com.personal.youtube_downloader';description='YouTube Personal Downloader';path=$launcher;type='stdio';allowed_origins=@("chrome-extension://$ExtensionId/")}
+$manifest=@{name='com.personal.youtube_downloader';description='Soul Downloader';path=$launcher;type='stdio';allowed_origins=@("chrome-extension://$ExtensionId/")}
 [IO.File]::WriteAllText($manifestPath,($manifest|ConvertTo-Json),[Text.UTF8Encoding]::new($false))
 if(-not $SkipRegistration){New-Item -Path $registryPath -Force|Out-Null;Set-Item -LiteralPath $registryPath -Value $manifestPath}
 Write-Host ''

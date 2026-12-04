@@ -47,7 +47,7 @@ jobs:
             exit 0
           fi
           gh release create "$RELEASE_TAG" dist/YouTube-Downloader.zip dist/SHA256SUMS.txt dist/version.json \
-            --target "$COMMIT_SHA" --title "YouTube Personal Downloader $RELEASE_TAG" \
+            --target "$COMMIT_SHA" --title "Soul Downloader $RELEASE_TAG" \
             --notes "Windows x64: new users open YouTube-Downloader-Setup.exe (offline, no system Python required). Existing users can update automatically or use the small ZIP. Chrome requires Load unpacked once on new machines."
   windows-setup:
     needs: release

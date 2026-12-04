@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Personal Downloader",
-  "version": "1.7.3",
+  "name": "Soul Downloader",
+  "version": "1.7.4",
   "description": "ดาวน์โหลดวิดีโอหรือเสียงที่คุณมีสิทธิ์บันทึก ผ่านโปรแกรมบนเครื่อง",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -11,7 +11,8 @@
     "alarms"
   ],
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_title": "Soul Downloader"
   },
   "background": {
     "service_worker": "background.js"
@@ -54,5 +55,5 @@
       "run_at": "document_idle"
     }
   ],
-  "version_name": "1.7.3 (2026-12-04)"
+  "version_name": "1.7.4 (2026-12-04)"
 }

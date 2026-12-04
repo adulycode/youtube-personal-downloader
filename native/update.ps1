@@ -41,5 +41,5 @@ if ((-not (Test-Path -LiteralPath $venvPython) -and -not (Test-Path -LiteralPath
     & (Join-Path $installedNative 'install.ps1') -InstallRoot $installedRoot
 }
 Write-Host 'Updated in place. No reinstall or Extension ID entry needed.'
-Write-Host 'Open chrome://extensions, click Reload on YouTube Personal Downloader, then refresh YouTube.'
+Write-Host 'Open chrome://extensions, click Reload on Soul Downloader (formerly YouTube Personal Downloader), then refresh the video page.'
 Write-Host 'Always load the original extension folder, not the folder containing this update ZIP.'
