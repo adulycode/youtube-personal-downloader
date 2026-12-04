@@ -96,21 +96,34 @@ async function handleMessage(msg, sender) {
     return checkForUpdate();
   }
   if (['start','cancel'].includes(msg.action)) {
-    const rawUrl = sender.tab ? (sender.url || sender.tab.url) : (await chrome.tabs.query({active:true,currentWindow:true}))[0]?.url;
-    const current = youtubeVideoURL(rawUrl);
-    const stone = sender.tab && sender.frameId === 0 && stoneEpisodeURL(rawUrl);
-    if (stone && msg.action === 'start') {
-      const tab = await chrome.tabs.get(sender.tab.id);
-      if (stoneEpisodeURL(tab.url) !== stone || stoneEpisodeURL(msg.url) !== stone || !isStoneStreamURL(msg.stream)) {
-        return {error:'ไม่พบสตรีมของตอนที่เปิดอยู่ กรุณาเปิดเล่นแล้วลองอีกครั้ง'};
+    if (sender.tab && sender.frameId === 0 && isStoneOrigin(sender.origin)) {
+      // The document that sent the message can outlive an episode URL change.
+      if (sender.documentLifecycle && sender.documentLifecycle !== 'active') {
+        return {error:'เปิดแท็บวิดีโอตอนปัจจุบันแล้วลองอีกครั้ง'};
       }
-      msg = {action:'start',url:stone,stream:msg.stream,format:'mp4'};
-    } else if (!current && !(stone && msg.action === 'cancel')) {
-      return {error:'เปิดหน้าวิดีโอที่รองรับก่อนใช้งาน'};
-    } else if (msg.action === 'start') {
-      if (youtubeVideoURL(msg.url) !== current) return {error:'หน้าวิดีโอเปลี่ยนแล้ว กรุณาลองอีกครั้ง'};
-      const {stream, ...request} = msg;
-      msg = {...request,url:current};
+      const tab = await chrome.tabs.get(sender.tab.id);
+      const episode = stoneEpisodeURL(tab.url);
+      if (!episode || new URL(episode).origin !== sender.origin) {
+        return {error:'เปิดหน้าวิดีโอที่รองรับก่อนใช้งาน'};
+      }
+      if (msg.action === 'start') {
+        if (stoneEpisodeURL(msg.url) !== episode) {
+          return {error:'หน้าวิดีโอเปลี่ยนแล้ว กรุณาลองอีกครั้ง'};
+        }
+        if (!isStoneStreamURL(msg.stream)) {
+          return {error:'ไม่พบสตรีมของตอนที่เปิดอยู่ กรุณาเปิดเล่นแล้วลองอีกครั้ง'};
+        }
+        msg = {action:'start',url:episode,stream:msg.stream,format:'mp4'};
+      }
+    } else {
+      const rawUrl = sender.tab ? (sender.url || sender.tab.url) : (await chrome.tabs.query({active:true,currentWindow:true}))[0]?.url;
+      const current = youtubeVideoURL(rawUrl);
+      if (!current) return {error:'เปิดหน้าวิดีโอที่รองรับก่อนใช้งาน'};
+      if (msg.action === 'start') {
+        if (youtubeVideoURL(msg.url) !== current) return {error:'หน้าวิดีโอเปลี่ยนแล้ว กรุณาลองอีกครั้ง'};
+        const {stream, ...request} = msg;
+        msg = {...request,url:current};
+      }
     }
   }
   if(msg.action === 'cancel') {port?.postMessage({action:'cancel'}); return {ok:true};}

@@ -39,7 +39,7 @@ const send=(message,sender={})=>new Promise(resolve=>listener(message,{id:'test'
   stonePage='https://stone.mwfygywc.cc/drama/video/4165/';
   assert.equal(context.stoneEpisodeURL(stonePage),firstEpisode);
   assert.equal(context.stoneEpisodeURL(stonePage+'details/'),null);
-  const firstSender={url:stonePage,tab:{id:42},frameId:0};
+  const firstSender={url:stonePage,origin:new URL(stonePage).origin,tab:{id:42},frameId:0};
   const firstRequest={action:'start',url:firstEpisode,stream};
   assert((await send({...firstRequest,url:firstEpisode.replace('ep-1','ep-2')},firstSender)).error);
   assert((await send(firstRequest,firstSender)).ok);
@@ -47,9 +47,23 @@ const send=(message,sender={})=>new Promise(resolve=>listener(message,{id:'test'
   assert.equal(nativeRequest.format,'mp4');
   receive({type:'done',message:'saved'});
   console.log('PASS: the Stone series URL downloads episode one');
+  stonePage=firstEpisode.replace('ep-1','ep-2');
+  const changedRequest={...firstRequest,url:stonePage};
+  assert((await send(firstRequest,firstSender)).error);
+  assert((await send(changedRequest,{...firstSender,origin:'https://stone.wgssxzmb.cc'})).error);
+  assert((await send(changedRequest,{...firstSender,documentLifecycle:'cached'})).error);
+  assert((await send(changedRequest,firstSender)).ok, 'Current tab episode must work after changing the URL without reloading');
+  assert.equal(nativeRequest.url,stonePage);
+  receive({type:'done',message:'saved'});
+  const homeSender={...firstSender,url:new URL(firstEpisode).origin+'/'};
+  assert((await send(changedRequest,homeSender)).ok, 'A script loaded at the site homepage must recognize the current episode');
+  assert((await send({action:'cancel'},homeSender)).ok);
+  assert.equal(nativeRequest.action,'cancel');
+  receive({type:'done',message:'saved'});
+  console.log('PASS: Stone uses the current tab episode after in-page navigation without reloading');
   for (const page of stonePages) {
     stonePage=page;
-    const sender={url:page,tab:{id:42},frameId:0};
+    const sender={url:page,origin:new URL(page).origin,tab:{id:42},frameId:0};
     const request={action:'start',url:page,stream,format:'mp3'};
     assert((await send({...request,stream:'https://example.com/abcd.m3u8'},sender)).error);
     assert((await send({...request,url:page.replace('ep-7','ep-8')},sender)).error);
