@@ -4,6 +4,8 @@
   const ui = mount.attachShadow({mode:'open'});
   ui.innerHTML = `<style>
     :host{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);display:block;color:#fff}
+    :host([data-fallback]){top:auto;bottom:84px;left:auto;right:16px;transform:none;z-index:25}
+    :host([data-fallback]) button{background:#172943}
     button{display:grid;justify-items:center;gap:3px;min-width:44px;min-height:44px;padding:2px 4px;border:0;border-radius:6px;background:transparent;color:inherit;font:600 12px/1.2 system-ui;text-shadow:0 1px 3px #000;cursor:pointer}
     button:hover{background:#ffffff24}
     button:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -24,6 +26,7 @@
   let episode = '';
   let oldStream = '';
   let episodeStream = '';
+  let attachPending = false;
   const isPlaybackRequest = entry =>
     entry.initiatorType === 'xmlhttprequest' && isStoneStreamURL(entry.name);
   let streamEntry = performance.getEntriesByType('resource').findLast(isPlaybackRequest);
@@ -42,11 +45,29 @@
       mount.remove();
       return;
     }
-    const share = Array.from(document.querySelectorAll('.drama-play button[aria-label="分享"]'))
+    const player = document.querySelector('.drama-play');
+    if (!player) {
+      mount.remove();
+      return;
+    }
+    const share = Array.from(player.querySelectorAll('button[aria-label="分享"]'))
       .find(control => control.getClientRects().length);
-    if (share && share.nextElementSibling !== mount) share.after(mount);
+    mount.toggleAttribute('data-fallback', !share);
+    if (share) {
+      if (share.nextElementSibling !== mount) share.after(mount);
+    } else if (mount.parentElement !== player) {
+      player.append(mount);
+    }
     const stream = latestStream();
     if (stream && stream !== oldStream) episodeStream = stream;
+  }
+  function scheduleAttach() {
+    if (attachPending) return;
+    attachPending = true;
+    requestAnimationFrame(() => {
+      attachPending = false;
+      attach();
+    });
   }
   function render(job) {
     busy = Boolean(job.busy);
@@ -60,14 +81,15 @@
   chrome.storage.onChanged.addListener(changes => {
     if (changes.job) render(changes.job.newValue || {});
   });
-  button.addEventListener('click', async () => {
-    if (busy) return;
+  async function startDownload() {
+    if (busy) return {error:'มีงานดาวน์โหลดอยู่ กรุณารอสักครู่'};
     attach();
-    const video = mount.closest('.drama-play')?.querySelector('.dplayer video');
+    const video = (mount.closest('.drama-play') || document.querySelector('.drama-play'))?.querySelector('.dplayer video');
     const stream = latestStream();
     if (!episode || !video?.played.length || !stream || stream === oldStream) {
-      status.textContent = 'กดเล่นตอนนี้ก่อน แล้วลองดาวน์โหลดอีกครั้ง';
-      return;
+      const error = 'กดเล่นตอนนี้ก่อน แล้วลองดาวน์โหลดอีกครั้ง';
+      status.textContent = error;
+      return {error};
     }
     tracking = true;
     render({busy:true,message:'กำลังเริ่มดาวน์โหลด…'});
@@ -75,23 +97,41 @@
       const result = await chrome.runtime.sendMessage({action:'start',url:episode,stream});
       if (result?.ok) {
         if (tracking && result.job?.busy) render(result.job);
-        return;
+        return result;
       }
-      render({busy:false,message:result?.error || 'เริ่มดาวน์โหลดไม่ได้'});
+      const error = result?.error || 'เริ่มดาวน์โหลดไม่ได้';
+      render({busy:false,message:error});
+      return {error};
     } catch {
-      render({busy:false,message:'กรุณารีเฟรชหน้าเว็บ แล้วลองอีกครั้ง'});
+      const error = 'กรุณารีเฟรชหน้าเว็บ แล้วลองอีกครั้ง';
+      render({busy:false,message:error});
+      return {error};
+    }
+  }
+  button.addEventListener('click', startDownload);
+  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if (sender.id !== chrome.runtime.id) return;
+    if (message.action === 'stone_download') {
+      startDownload().then(reply, () => reply({error:'กรุณารีเฟรชหน้าเว็บ แล้วลองอีกครั้ง'}));
+      return true;
+    }
+    if (message.action === 'stone_cancel') {
+      Promise.resolve().then(() => chrome.runtime.sendMessage({action:'cancel'}))
+        .then(reply, () => reply({error:'ยกเลิกไม่ได้'}));
+      return true;
     }
   });
   new PerformanceObserver(list => {
     const entry = list.getEntries().findLast(isPlaybackRequest);
     if (entry && (!streamEntry || entry.startTime >= streamEntry.startTime)) {
       streamEntry = entry;
-      attach();
+      scheduleAttach();
     }
   }).observe({type:'resource',buffered:true});
-  new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('popstate',attach);
-  window.addEventListener('resize',attach);
+  new MutationObserver(scheduleAttach).observe(document.documentElement,{childList:true,subtree:true});
+  window.navigation?.addEventListener('currententrychange',scheduleAttach);
+  window.addEventListener('popstate',scheduleAttach);
+  window.addEventListener('resize',scheduleAttach);
   attach();
 })();
 

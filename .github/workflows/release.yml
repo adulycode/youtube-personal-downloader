@@ -30,6 +30,7 @@ jobs:
           for file in extension/*.js; do node --check "$file"; done
           node tests/test_popup.cjs
           node tests/test_background.cjs
+          node tests/test_stone_navigation.cjs
       - name: Build allowlisted ZIP and checksum
         id: package
         run: |
