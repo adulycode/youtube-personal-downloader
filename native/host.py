@@ -146,7 +146,7 @@ def build_command(request):
     episode = None
     if isinstance(page_url, str):
         episode = re.fullmatch(
-            r'(?P<origin>https://stone\.(?:wgssxzmb|mwfygywc)\.cc)/drama/video/'
+            r'(?P<origin>https://(?:stone\.(?:wgssxzmb|mwfygywc)\.cc|yeguodj\.com))/drama/video/'
             r'(?P<series>\d{1,12})/ep-(?P<number>\d{1,6})/', page_url,
         )
     url = canonical_url(page_url) if episode is None else request.get('stream')

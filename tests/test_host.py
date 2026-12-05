@@ -55,7 +55,7 @@ class HostRuntimeTests(unittest.TestCase):
     def test_stone_download_uses_the_episode_origin(self):
         stream = 'https://op.orwebn.cn/videos5/abcd/abcd.m3u8'
         with patch.object(host, 'tool', return_value='ffmpeg.exe'):
-            for domain in ('stone.wgssxzmb.cc', 'stone.mwfygywc.cc'):
+            for domain in ('stone.wgssxzmb.cc', 'stone.mwfygywc.cc', 'yeguodj.com'):
                 with self.subTest(domain=domain):
                     origin = 'https://' + domain
                     command = host.build_command({'url': origin + '/drama/video/4165/ep-7/',

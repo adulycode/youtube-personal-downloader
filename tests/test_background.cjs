@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('p
 const root=path.resolve(__dirname,'..');
 let listener,receive,disconnected,nativeRequest;
 const stonePages=['https://stone.wgssxzmb.cc/drama/video/4165/ep-7/',
-  'https://stone.mwfygywc.cc/drama/video/4165/ep-7/'];
+  'https://stone.mwfygywc.cc/drama/video/4165/ep-7/', 'https://yeguodj.com/drama/video/4165/ep-7/'];
 let stonePage=stonePages[0];
 const stored={};
 const connection={

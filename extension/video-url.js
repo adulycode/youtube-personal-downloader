@@ -27,7 +27,8 @@ globalThis.youtubeVideoURL = function(value) {
 };
 
 globalThis.isStoneOrigin = origin =>
-  origin === 'https://stone.wgssxzmb.cc' || origin === 'https://stone.mwfygywc.cc';
+  origin === 'https://stone.wgssxzmb.cc' || origin === 'https://stone.mwfygywc.cc' ||
+  origin === 'https://yeguodj.com';
 
 globalThis.stoneEpisodeURL = function(value) {
   try {

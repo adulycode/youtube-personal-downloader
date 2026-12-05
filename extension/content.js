@@ -1,5 +1,16 @@
 (() => {
   if (!isStoneOrigin(location.origin)) return;
+  const adStyle = document.createElement('style');
+  const pauseAdClose = 'div.absolute.inset-0[class~="z-[35]"] > a > button[aria-label="关闭暂停广告"]';
+  const closedPauseAds = new WeakSet();
+  // Hide only the player's ad overlays. Pre-roll still uses the site's own timer.
+  adStyle.textContent = `
+    .drama-play div.absolute.inset-0.z-50[class~="desktop:top-[6.2rem]"]:has(> div.absolute.rounded-full[class~="top-[11.2rem]"]),
+    .drama-play div.absolute.inset-0[class~="z-[35]"]:has(> a > button[aria-label="关闭暂停广告"]) {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+  `;
   const mount = document.createElement('span');
   const ui = mount.attachShadow({mode:'open'});
   ui.innerHTML = `<style>
@@ -34,6 +45,7 @@
     return streamEntry?.name;
   }
   function attach() {
+    if (!adStyle.isConnected) document.documentElement?.append(adStyle);
     const current = stoneEpisodeURL(location.href);
     if (current !== episode) {
       if (episode) oldStream = episodeStream;
@@ -49,6 +61,11 @@
     if (!player) {
       mount.remove();
       return;
+    }
+    const closeAd = player.querySelector(pauseAdClose);
+    if (closeAd && !closedPauseAds.has(closeAd)) {
+      closedPauseAds.add(closeAd);
+      closeAd.click();
     }
     const share = Array.from(player.querySelectorAll('button[aria-label="分享"]'))
       .find(control => control.getClientRects().length);
@@ -128,7 +145,7 @@
       scheduleAttach();
     }
   }).observe({type:'resource',buffered:true});
-  new MutationObserver(scheduleAttach).observe(document.documentElement,{childList:true,subtree:true});
+  new MutationObserver(scheduleAttach).observe(document,{childList:true,subtree:true});
   window.navigation?.addEventListener('currententrychange',scheduleAttach);
   window.addEventListener('popstate',scheduleAttach);
   window.addEventListener('resize',scheduleAttach);
