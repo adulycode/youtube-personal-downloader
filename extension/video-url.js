@@ -40,11 +40,13 @@ globalThis.stoneEpisodeURL = function(value) {
   } catch {return null;}
 };
 
-globalThis.isStoneStreamURL = function(value) {
+globalThis.isStoneStreamURL = function(value, pageOrigin) {
   if (typeof value !== 'string' || value.length > 2048) return false;
   try {
     const url = new URL(value);
-    return url.origin === 'https://op.orwebn.cn' && !url.username && !url.password &&
+    const knownOrigin = url.origin === 'https://op.orwebn.cn' || (pageOrigin === 'https://yeguodj.com' &&
+      ['https://op.rfcbyf.cn', 'https://op.micgqv.cn', 'https://op.mlqqin.cn'].includes(url.origin));
+    return knownOrigin && !url.username && !url.password &&
       !url.hash && /^\/(?:videos\d+\/[a-f0-9]+|m3m)\/[a-f0-9]+\.m3u8$/i.test(url.pathname);
   } catch {return false;}
 };

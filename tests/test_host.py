@@ -63,6 +63,15 @@ class HostRuntimeTests(unittest.TestCase):
                     self.assertEqual(command[command.index('--referer') + 1], origin + '/')
                     self.assertEqual(command[command.index('-o') + 1], 'Stone 4165 - EP 7.%(ext)s')
                     self.assertEqual(command[-1], stream)
+                    for mirror in ('op.rfcbyf.cn', 'op.micgqv.cn', 'op.mlqqin.cn'):
+                        mirror_stream = stream.replace('op.orwebn.cn', mirror)
+                        request = {'url': origin + '/drama/video/4165/ep-7/',
+                                   'stream': mirror_stream, 'format': 'mp4'}
+                        if domain == 'yeguodj.com':
+                            self.assertEqual(host.build_command(request)[-1], mirror_stream)
+                        else:
+                            with self.assertRaises(ValueError):
+                                host.build_command(request)
             with self.assertRaises(ValueError):
                 host.build_command({'url': 'https://stone.mwfygywc.cc.example.com/drama/video/4165/ep-7/',
                                     'stream': stream, 'format': 'mp4'})

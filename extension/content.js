@@ -39,11 +39,9 @@
   let episodeStream = '';
   let attachPending = false;
   const isPlaybackRequest = entry =>
-    entry.initiatorType === 'xmlhttprequest' && isStoneStreamURL(entry.name);
+    entry.initiatorType === 'xmlhttprequest' && isStoneStreamURL(entry.name, location.origin);
   let streamEntry = performance.getEntriesByType('resource').findLast(isPlaybackRequest);
-  function latestStream() {
-    return streamEntry?.name;
-  }
+  let streamEpisode = stoneEpisodeURL(location.href);
   function attach() {
     if (!adStyle.isConnected) document.documentElement?.append(adStyle);
     const current = stoneEpisodeURL(location.href);
@@ -75,8 +73,9 @@
     } else if (mount.parentElement !== player) {
       player.append(mount);
     }
-    const stream = latestStream();
-    if (stream && stream !== oldStream) episodeStream = stream;
+    if (streamEpisode === current && streamEntry?.name !== oldStream) {
+      episodeStream = streamEntry?.name || '';
+    }
   }
   function scheduleAttach() {
     if (attachPending) return;
@@ -102,9 +101,14 @@
     if (busy) return {error:'มีงานดาวน์โหลดอยู่ กรุณารอสักครู่'};
     attach();
     const video = (mount.closest('.drama-play') || document.querySelector('.drama-play'))?.querySelector('.dplayer video');
-    const stream = latestStream();
-    if (!episode || !video?.played.length || !stream || stream === oldStream) {
+    const stream = episodeStream;
+    if (!episode || !video?.played.length) {
       const error = 'กดเล่นตอนนี้ก่อน แล้วลองดาวน์โหลดอีกครั้ง';
+      status.textContent = error;
+      return {error};
+    }
+    if (!stream) {
+      const error = 'พบว่าตอนนี้เล่นแล้ว แต่ยังจับลิงก์วิดีโอไม่ได้ ลองรีเฟรชหน้าเว็บแล้วเปิดเล่นอีกครั้ง';
       status.textContent = error;
       return {error};
     }
@@ -142,6 +146,7 @@
     const entry = list.getEntries().findLast(isPlaybackRequest);
     if (entry && (!streamEntry || entry.startTime >= streamEntry.startTime)) {
       streamEntry = entry;
+      streamEpisode = stoneEpisodeURL(location.href);
       scheduleAttach();
     }
   }).observe({type:'resource',buffered:true});

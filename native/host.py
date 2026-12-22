@@ -152,7 +152,10 @@ def build_command(request):
     url = canonical_url(page_url) if episode is None else request.get('stream')
     if episode is not None:
         stream = urlsplit(url if isinstance(url, str) and len(url) <= 2048 else '')
-        if (stream.scheme != 'https' or stream.netloc not in ('op.orwebn.cn', 'op.orwebn.cn:443')
+        stream_hosts = {'op.orwebn.cn'}
+        if episode['origin'] == 'https://yeguodj.com':
+            stream_hosts.update(('op.rfcbyf.cn', 'op.micgqv.cn', 'op.mlqqin.cn'))
+        if (stream.scheme != 'https' or stream.netloc.removesuffix(':443') not in stream_hosts
                 or stream.fragment or re.search(r'[\x00-\x20\x7f]', url or '')
                 or not re.fullmatch(r'/(?:videos\d+/[a-f0-9]+|m3m)/[a-f0-9]+\.m3u8', stream.path, re.IGNORECASE)):
             raise ValueError('ไม่พบลิงก์สตรีมของตอนที่เปิดอยู่')

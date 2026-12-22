@@ -110,7 +110,7 @@ async function handleMessage(msg, sender) {
         if (stoneEpisodeURL(msg.url) !== episode) {
           return {error:'หน้าวิดีโอเปลี่ยนแล้ว กรุณาลองอีกครั้ง'};
         }
-        if (!isStoneStreamURL(msg.stream)) {
+        if (!isStoneStreamURL(msg.stream, new URL(episode).origin)) {
           return {error:'ไม่พบสตรีมของตอนที่เปิดอยู่ กรุณาเปิดเล่นแล้วลองอีกครั้ง'};
         }
         msg = {action:'start',url:episode,stream:msg.stream,format:'mp4'};

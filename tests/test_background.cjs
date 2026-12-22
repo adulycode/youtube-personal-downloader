@@ -73,6 +73,17 @@ const send=(message,sender={})=>new Promise(resolve=>listener(message,{id:'test'
     assert.equal(nativeRequest.stream,stream);
     assert.equal(nativeRequest.format,'mp4');
     receive({type:'done',message:'saved'});
+    for (const mirror of ['op.rfcbyf.cn','op.micgqv.cn','op.mlqqin.cn']) {
+      const mirrorStream=stream.replace('op.orwebn.cn',mirror);
+      const result=await send({...request,stream:mirrorStream},sender);
+      if (sender.origin === 'https://yeguodj.com') {
+        assert(result.ok);
+        assert.equal(nativeRequest.stream,mirrorStream);
+        receive({type:'done',message:'saved'});
+      } else {
+        assert(result.error);
+      }
+    }
   }
   console.log('PASS: Stone download requires the active episode, main frame, and supported stream');
 })().catch(error=>{console.error(error);process.exit(1)});
